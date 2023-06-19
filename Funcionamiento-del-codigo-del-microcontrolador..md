@@ -23,7 +23,9 @@ En general, el programa tiene el objetivo principal de recibir y leer los mensaj
 Tambien se puede pasar las credenciales de la red WiFi a traves de `bluetooth` al apretar el pulsador que incluye la zapatilla. Este boton inicia el emparejamiento bluetooth del MCU con algun dispositivo movil, a traves del cual se podra pasar los datos de la nueva red WiFi a la que se desea conectar.
 
 ### Estructura:
-Para entender de manera sencilla la organizacion del codigo y el posicionamiento de las funciones utilizadas en el programa, a continuacion se encuentra una estructura general del codigo:
+Para entender de manera sencilla la organizacion del codigo y el posicionamiento de las funciones utilizadas en el programa, a continuacion hay una estructura general _descendente_ del codigo:
+
+
 
 *  _//  --- Librerias_
 

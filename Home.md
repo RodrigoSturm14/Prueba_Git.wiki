@@ -2,17 +2,25 @@
 ***
 
 # Funcionamiento del codigo del microcontrolador.
-Esta seccion se centra en explicar como esta construido el codigo que utiliza el microcontrolador de nuestra zapatilla electronica remota. En este caso, implementamos el microcontrolador [ESP32 DEV KIT V1](https://www.circuitstate.com/pinouts/doit-esp32-devkit-v1-wifi-development-board-pinout-diagram-and-reference/).
+Esta seccion se centra en explicar como esta construido el codigo que utiliza el microcontrolador de nuestra zapatilla electronica remota. En este caso, implementamos el microcontrolador [ESP32 Dev Kit V1](https://www.circuitstate.com/pinouts/doit-esp32-devkit-v1-wifi-development-board-pinout-diagram-and-reference/).
 El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el uso de las librerias: [`Wifi.h`](https://github.com/arduino-libraries/WiFi), [`Bluetooth.h`](https://github.com/espressif/arduino-esp32) y [`PubSubClient.h`](https://github.com/knolleary/pubsubclient).
 
 ***
 
 ## Indice:
 
-1. Estructura del codigo.
+[1. Idea y estructura del codigo](https://github.com/RodrigoSturm14/Prueba_Git/wiki/Home/_edit#1-idea-y-estructura-del-codigo).
+
 2. Uso del modulo WiFi.
 3. Protocolo MQTT.
 4. Modo configuracion Bluetooth.
+
+## 1. Idea y estructura del codigo
+
+### Idea:
+En general, el programa tiene el objetivo principal de recibir y leer los mensajes que se envian al Broker MQTT a traves de los topicos (o canales) a los que el ESP32 esta subscripto. De todas formas, para que el ESP32 pueda comunicarse con el broker, primero debe estar conectado a una red WiFi, a la que se puede acceder colocando el nombre y la contraseña WiFi al comienzo del programa. 
+
+Tambien se puede pasar las credenciales de la red WiFi a traves de `bluetooth` al apretar el pulsador que incluye la zapatilla. Este boton inicia el emparejamiento bluetooth del MCU con algun dispositivo movil, a traves del cual se podra pasar los datos de la nueva red WiFi a la que se desea conectar.
 
 ## Welcome to the Prueba_Git wiki!
 

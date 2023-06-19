@@ -1,0 +1,72 @@
+
+***
+
+# Funcionamiento del codigo del microcontrolador.
+Esta seccion se centra en explicar como esta construido el codigo que utiliza el microcontrolador de nuestra zapatilla electronica remota. En este caso, implementamos el microcontrolador [ESP32 DEV KIT V1](https://www.circuitstate.com/pinouts/doit-esp32-devkit-v1-wifi-development-board-pinout-diagram-and-reference/).
+El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el uso de las librerias: [`Wifi.h`](https://github.com/arduino-libraries/WiFi), [`Bluetooth.h`](https://github.com/espressif/arduino-esp32) y [`PubSubClient.h`](https://github.com/knolleary/pubsubclient).
+
+***
+
+## Indice:
+
+1. Estructura del codigo.
+2. Uso del modulo WiFi.
+3. Protocolo MQTT.
+4. Modo configuracion Bluetooth.
+
+## Welcome to the Prueba_Git wiki!
+
+### Hola, esta es mi wiki
+
+1. `Codigo` de prueba en mi wiki.
+
+```C++
+#include <WiFi.h>
+#include <PubSubClient.h>
+void setup() {
+  // --- Setup pines Input & Output ---
+  output_input_pins_setup();
+  Serial.begin(115200);
+  if (DEBUG) Serial.println("Estoy aca");
+  // --- Conectar a WiFi & Conectar a Broker MQTT ---
+  try_to_connect_WiFi_first(ssid, password);
+  try_to_connect_MQTT(mqtt_broker, mqtt_port);
+}
+```
+
+2. Otro codigo de pruaba en mi wiki.
+```C++
+void callback(char *topic, byte *payload, unsigned int length) {  // here the message from the broker is trasmitted to the esp32 with the variable payload
+
+  if (strcmp(topic, "TOMA1") == 0) {
+    digitalWrite(PIN_LED_ESP, HIGH);
+    delay(500);
+    digitalWrite(PIN_LED_ESP, LOW);
+    if (DEBUG) {
+      Serial.print("Message arrived in topic: ");
+      Serial.println(topic);
+      Serial.print("Message: ");
+    }
+    for (int i = 0; i < length; i++) {
+      if (DEBUG) Serial.print((char)payload[i]);
+    }
+    char payload_string[length + 1];
+    memcpy(payload_string, payload, length);
+    payload_string[length] = '\0';
+    PAYLOADINT = atoi(payload_string);
+    if (DEBUG) {
+      Serial.println();
+      Serial.print("Payload as a integer:");
+      Serial.print(PAYLOADINT);
+      Serial.println();
+      Serial.println("-----------------------");
+    }
+
+    if (PAYLOADINT == 1) {
+      digitalWrite(PIN_RELAY_1, LOW);  // PRENDER RELAY 1
+    } else if (PAYLOADINT == 0) {
+      digitalWrite(PIN_RELAY_1, HIGH);  // APAGAR RELAY 1
+    }
+  }
+}
+```

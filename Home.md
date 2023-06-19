@@ -9,11 +9,14 @@ El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el
 
 ## Indice:
 
-[1. Idea y estructura del codigo](https://github.com/RodrigoSturm14/Prueba_Git/wiki#1-idea-y-estructura-del-codigo).
+[1. Idea y estructura del codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#1-idea-y-estructura-del-codigo)
 
-2. Uso del modulo WiFi.
-3. Protocolo MQTT.
-4. Modo configuracion Bluetooth.
+[2. Funcionamiento del codigo y de sus partes.]()
+   - Librerias.
+   - Depuracion.
+   - Configuracion WiFi & Broker .
+   - Protocolo MQTT.
+   - Modo configuracion Bluetooth.
 
 ## 1. Idea y estructura del codigo
 
@@ -29,7 +32,7 @@ Para entender de manera sencilla la organizacion del codigo y el posicionamiento
 
 *  **_--- Declaracion de pines_**
 
-*  **_--- Variables del modulo WiFi & del protocolo MQTT_**
+*  **_--- Configuracion de variables del WiFi & del protocolo MQTT_**
 
 *  **_--- Variables del modulo Bluetooth_**
 
@@ -55,6 +58,10 @@ Para entender de manera sencilla la organizacion del codigo y el posicionamiento
    - recibir_clave_redwifi_bluetoothterminal();
    - try_to_connect_WiFi_second();
    - try_to_connect_MQTT();
+
+***
+
+## 2. Funcionamiento del codigo y de sus partes.
 
 ## Welcome to the Prueba_Git wiki!
 

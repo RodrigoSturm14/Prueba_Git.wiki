@@ -1,0 +1,1 @@
+Hola, este es el final de la wiki. Para mas informacion del proyecto visite [Zapatilla-Electronica-Remota-Z.E.R.](https://github.com/FabrizioVal/Zapatilla-Electronica-Remota-Z.E.R./wiki#que-es-nuestro-proyecto).

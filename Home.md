@@ -62,19 +62,65 @@ Para entender de manera sencilla la organizacion del codigo y el posicionamiento
 
 ***
 
-# 2. Conexion a red WiFi.
-Para conectarse a una red WiFi, el ESP32 necesita el nombre (`ssid`) y la contraseña (`password`) WiFi de la red. Ademas, se necesita definir definir `espClient` como un objeto de la clase WiFiClient y como objeto `client` de la clase PubSubClient.
+# 2. Codigo.
+### Librerias.
+Este proyecto trabaja con las librerias de [`Wifi.h`](https://github.com/arduino-libraries/WiFi), [`Bluetooth.h`](https://github.com/espressif/arduino-esp32) y [`PubSubClient.h`](https://github.com/knolleary/pubsubclient). 
+
+```C++
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include "BluetoothSerial.h"
+```
+
+### Depuracion.
+El modo de depuracion o debug es una herramienta util que nos permite saber en que parte del programa el ESP32 esta cuando esta conectado al puerto serial de la computadora. Cuando el MCU no este conectado al puerto serial, para que funcione fluidamente hay que definir DEBUG como una constante igual a 0. En cambio si se estan realizando pruebas, DEBUG deberia definirse como una constante igual a 1.
+```C++
+#define DEBUG 0               // Cambiar el 0 por un 1 si se hacen pruebas con el ESP32 conectado al puerto serial.
+```
+### Declaracion de pines.
+Declaracion de pines de los componentes output e input que tiene el proyecto.
+```C++
+#define PIN_BOTON 22
+#define PIN_LED_V 23
+#define PIN_LED_R 21
+#define PIN_LED_ESP 2
+#define PIN_RELAY_1 16
+#define PIN_RELAY_2 15  // Cambiar a pin que se usa en la placa.
+#define PIN_RELAY_3 17  // Cambiar a pin que se usa en la placa.
+#define PIN_RELAY_4 18  // Cambiar a pin que se usa en la placa.
+```
+### Configuracion de variables del WiFi.
+
+Las variables que necesita la libreria `WiFi.h` es el nombre y la contraseña de la red.
+
+Cabe destacar que las librerias trabajan con Programacion Orientada a Objetos (POO), por esa razon, en esta parte del codigo se inicializa `espClient` como un _objeto_ de la _clase_ `WiFiClient`. 
+
+A continuacion, tambien se define que `espClient` va a ser objeto de la clase `client` (la cual es la clase base para todas las llamadas del objeto WiFi, o sea `espClient`), y, en la misma linea, se inicializa _parcialmente_ `client(espClient)` como un cliente de la clase PubSubClient ?????????????????
+
+
 ```C++
 WiFiClient espClient;                                         // Definir espClient como un objeto de la clase WiFiClient
-PubSubClient client(espClient);                               // Definir espClient como objeto `client` de la clase PubSubClient.
-const char *ssid = "******";                                  // Nombre de la red WiFi.
-const char *password = "******";                              // Contraseña de la red WiFi.
+PubSubClient client(espClient);                               // Definir espClient como objeto de la clase PubSubClient.
+const char *ssid = "c6ea7c";                                  // Nombre de la red WiFi.
+const char *password = "271193841";                           // Contraseña de la red WiFi.
 ```
-> Nota: las variables `ssid` y `password` estan declaradas como const char ya que la libreria WiFi trabaja con esos tipos de parametros.
 
-<sup>----------------------------------------------------------------------------------------------------------------------------------------------</sup>
+> Nota: para mayor informacion a cerca del funcionamiento de las librerias, visite : [WiFi library](http://man.hubwiz.com/docset/Arduino.docset/Contents/Resources/Documents/www.arduino.cc/en/Reference/WiFi.html) - [PubSubClient Documentation](https://pubsubclient.knolleary.net/api)
 
-### - Funcion `try_to_connect_WiFi_first()` y `try_to_connect_WiFi_second()`
+### Configuracion de variables del protocolo MQTT.
+En esta parte se declaran las variables para el protocolo MQTT.
+en primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que se utilizara; el puerto con el que trabaja nuestro proyecto es 1883. Tambien se puede declarar el username y su contraseña para que el broker reconozca que el dispositivo conectado es de confianza.
+En este apartado, tambien se declara la variable PAYLOADINT, la cual nos va a permitir almacenar los mensajes que provienen del broker en numeros enteros (cualquier palabra que se envie al broker, se va a almacenar como un 0 en PAYLOADINT, pero, si el mensaje es un numero, la variable va a almacenar ese numero en la variable).
+```C++
+const char *mqtt_broker = "****";                   // Direccion del broker (SHIFTR, EMQX U OTRO BROKER).
+const char *mqtt_username = "****";                 // Username para autenticacion.
+const char *mqtt_password = "****";                 // Password para autenticacion.
+const int mqtt_port = 1883;                         // Puerto MQTT sobre TCP.
+int PAYLOADINT;
+```
+
+# Funciones.
+### [try_to_connect_WiFi_first()]()
 
 Luego, se usa la funcion `try_to_connect_WiFi_first()` para intentar conectarse a la red WiFi.
 
@@ -96,6 +142,7 @@ void try_to_connect_WiFi_first(String w_name, String w_password) {
   }
 }
 ```
+### [try_to_connect_WiFi_second()]()
 Asimismo, cuando la configuracion de la nueva red WiFi halla terminado, el programa va a usar la funcion `try_to_connect_WiFi_second()`, con las nuevas variables de nombre y contraseña de la red, las cuales van a ser los parametros de entrada para esta funcion.
 ```C++
 void try_to_connect_WiFi_second(String w_name, String w_password) {
@@ -128,9 +175,6 @@ void try_to_connect_WiFi_second(String w_name, String w_password) {
   }
 }
 ```
-# 3. Conexion a broker MQTT.
-
-# 4. Acceder a una nueva red WiFi a traves de Bluetooth.
 
 
 ### Hola, esta es mi wiki
@@ -138,52 +182,5 @@ void try_to_connect_WiFi_second(String w_name, String w_password) {
 1. `Codigo` de prueba en mi wiki.
 
 ```C++
-#include <WiFi.h>
-#include <PubSubClient.h>
-void setup() {
-  // --- Setup pines Input & Output ---
-  output_input_pins_setup();
-  Serial.begin(115200);
-  if (DEBUG) Serial.println("Estoy aca");
-  // --- Conectar a WiFi & Conectar a Broker MQTT ---
-  try_to_connect_WiFi_first(ssid, password);
-  try_to_connect_MQTT(mqtt_broker, mqtt_port);
-}
-```
-
-2. Otro codigo de pruaba en mi wiki.
-```C++
-void callback(char *topic, byte *payload, unsigned int length) {  // here the message from the broker is trasmitted to the esp32 with the variable payload
-
-  if (strcmp(topic, "TOMA1") == 0) {
-    digitalWrite(PIN_LED_ESP, HIGH);
-    delay(500);
-    digitalWrite(PIN_LED_ESP, LOW);
-    if (DEBUG) {
-      Serial.print("Message arrived in topic: ");
-      Serial.println(topic);
-      Serial.print("Message: ");
-    }
-    for (int i = 0; i < length; i++) {
-      if (DEBUG) Serial.print((char)payload[i]);
-    }
-    char payload_string[length + 1];
-    memcpy(payload_string, payload, length);
-    payload_string[length] = '\0';
-    PAYLOADINT = atoi(payload_string);
-    if (DEBUG) {
-      Serial.println();
-      Serial.print("Payload as a integer:");
-      Serial.print(PAYLOADINT);
-      Serial.println();
-      Serial.println("-----------------------");
-    }
-
-    if (PAYLOADINT == 1) {
-      digitalWrite(PIN_RELAY_1, LOW);  // PRENDER RELAY 1
-    } else if (PAYLOADINT == 0) {
-      digitalWrite(PIN_RELAY_1, HIGH);  // APAGAR RELAY 1
-    }
-  }
-}
+<sup></sup>
 ```

@@ -109,7 +109,9 @@ const char *password = "271193841";                           // Contraseña de 
 
 ### Configuracion de variables del protocolo MQTT.
 En esta parte se declaran las variables para el protocolo MQTT.
-en primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que se utilizara; el puerto con el que trabaja nuestro proyecto es 1883. Tambien se puede declarar el username y su contraseña para que el broker reconozca que el dispositivo conectado es de confianza.
+
+En primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que se utilizara; el puerto con el que trabaja nuestro proyecto es 1883. Tambien se puede declarar el username y su contraseña para que el broker reconozca que el dispositivo conectado es de confianza.
+
 En este apartado, tambien se declara la variable PAYLOADINT, la cual nos va a permitir almacenar los mensajes que provienen del broker en numeros enteros (cualquier palabra que se envie al broker, se va a almacenar como un 0 en PAYLOADINT, pero, si el mensaje es un numero, la variable va a almacenar ese numero en la variable).
 ```C++
 const char *mqtt_broker = "****";                   // Direccion del broker (SHIFTR, EMQX U OTRO BROKER).

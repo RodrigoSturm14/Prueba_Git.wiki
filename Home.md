@@ -13,6 +13,8 @@ El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el
 
 [2. Conexion a red WiFi.]()
 
+
+
 [3. Conexion a broker MQTT.]()
 
 [4. Acceder a una nueva red WiFi a traves de Bluetooth.]()

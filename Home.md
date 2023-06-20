@@ -11,17 +11,15 @@ El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el
 
 [1. Idea y estructura del codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#1-idea-y-estructura-del-codigo)
 
-[2. Conexion a red WiFi.]()
+[2. Conexion a red WiFi.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#2-conexion-a-red-wifi)
 
+[3. Conexion a broker MQTT.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#3-conexion-a-broker-mqtt)
 
-
-[3. Conexion a broker MQTT.]()
-
-[4. Acceder a una nueva red WiFi a traves de Bluetooth.]()
+[4. Acceder a una nueva red WiFi a traves de Bluetooth.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#4-acceder-a-una-nueva-red-wifi-a-traves-de-bluetooth)
 
 ***
 
-## 1. Idea y estructura del codigo
+# 1. Idea y estructura del codigo
 
 ### Idea:
 En general, el programa tiene el objetivo principal de recibir y leer los mensajes que se envian al Broker MQTT a traves de los topicos (o canales) a los que el ESP32 esta subscripto. De todas formas, para que el ESP32 pueda comunicarse con el broker, primero debe estar conectado a una red WiFi, a la que se puede acceder colocando el nombre y la contraseña WiFi al comienzo del programa. 
@@ -64,12 +62,73 @@ Para entender de manera sencilla la organizacion del codigo y el posicionamiento
 
 ***
 
-## 2. Conexion a red WiFi.
+# 2. Conexion a red WiFi.
+Para conectarse a una red WiFi, el ESP32 necesita el nombre (`ssid`) y la contraseña (`password`) WiFi de la red. Ademas, se necesita definir definir `espClient` como un objeto de la clase WiFiClient y como objeto `client` de la clase PubSubClient.
+```C++
+WiFiClient espClient;                                         // Definir espClient como un objeto de la clase WiFiClient
+PubSubClient client(espClient);                               // Definir espClient como objeto `client` de la clase PubSubClient.
+const char *ssid = "******";                                  // Nombre de la red WiFi.
+const char *password = "******";                              // Contraseña de la red WiFi.
+```
+> Nota: las variables `ssid` y `password` estan declaradas como const char ya que la libreria WiFi trabaja con esos tipos de parametros.
 
+## Funcion `try_to_connect_WiFi_first()` y `try_to_connect_WiFi_second()`
 
-## 3. Conexion a broker MQTT.
+Luego, se usa la funcion `try_to_connect_WiFi_first()` para intentar conectarse a la red WiFi.
 
-## 4. Acceder a una nueva red WiFi a traves de Bluetooth.
+La funcion trabaja con las variables declaradas anteriormente (`ssid` y `password`) como parametros de entrada, y utiliza la funcion `WiFi.begin()` para conectarse a la red.
+
+La funcion cuenta con un while en el cual el programa no va a salir hasta que el ESP32 se conecte a la red WiFi (es decir cuando la funcion `WiFi.status()` devuelva el valor `WL_CONNECTED`) o hasta que se presione el pulsador (es decir cuando el pin del pulsador sea igual a 0). Si se presiona el pulsador, inicia la configuracion de las credenciales de la nueva red WiFi a la que se quiere conectar.
+
+```C++
+void try_to_connect_WiFi_first(String w_name, String w_password) {
+
+  WiFi.begin(ssid, password);  // El ESP32 va a intentar conectarse con las credenciales del WiFi ya establecidas en el programa.
+
+  while (WiFi.status() != WL_CONNECTED && digitalRead(PIN_BOTON) == 1) { // El programa no va a salir de este while hasta que se conecte a la red WiFi o 
+    if (DEBUG) Serial.println("Conectando a red WiFi..");                // hasta que se presione el pulsador. Si se presiona el pulsador, inicia la 
+    digitalWrite(PIN_LED_R, HIGH);                                       // configuracion de las credenciales de la nueva red WiFi a la que se quiere 
+    delay(900);                                                          // conectar.
+    digitalWrite(PIN_LED_R, LOW);
+    delay(900);
+  }
+}
+```
+Asimismo, cuando la configuracion de la nueva red WiFi halla terminado, el programa va a usar la funcion `try_to_connect_WiFi_second()`, con las nuevas variables de nombre y contraseña de la red, las cuales van a ser los parametros de entrada para esta funcion.
+```
+void try_to_connect_WiFi_second(String w_name, String w_password) {
+
+  const char *nombre = Nombre.c_str();  // El ESP copia el nombre de la nueva red WiFi sin el caracter NEWLINE (\n) con la funcion .c_str(), almacenandola en la variable nombre.
+  const char *clave = Clave.c_str();    // Lo mismo pasa con la variable clave. -- Para que la funcion WiFi.begin() reconozca estas variables, tienen que ser del tipo const char *. --
+  if (DEBUG) {
+    Serial.println("....");
+    Serial.println(nombre);
+    Serial.println("....");
+    Serial.println("....");
+    Serial.println(clave);
+    Serial.println("....");
+  }
+  WiFi.begin(nombre, clave);
+
+  while (WiFi.status() != WL_CONNECTED && digitalRead(PIN_BOTON) == 1) {
+    if (DEBUG) Serial.println("Connecting to WiFi..");
+    digitalWrite(PIN_LED_R, HIGH);
+    delay(900);
+    digitalWrite(PIN_LED_R, LOW);
+    delay(900);
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    if (DEBUG) Serial.println("Connected to the WiFi network");
+    digitalWrite(PIN_LED_V, HIGH);
+    delay(900);
+    digitalWrite(PIN_LED_V, LOW);
+  }
+}
+```
+# 3. Conexion a broker MQTT.
+
+# 4. Acceder a una nueva red WiFi a traves de Bluetooth.
 
 
 ### Hola, esta es mi wiki

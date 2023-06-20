@@ -72,7 +72,9 @@ const char *password = "******";                              // Contraseña de 
 ```
 > Nota: las variables `ssid` y `password` estan declaradas como const char ya que la libreria WiFi trabaja con esos tipos de parametros.
 
-## Funcion `try_to_connect_WiFi_first()` y `try_to_connect_WiFi_second()`
+<sup>----------------------------------------------------------------------------------------------------------------------------------------------</sup>
+
+### - Funcion `try_to_connect_WiFi_first()` y `try_to_connect_WiFi_second()`
 
 Luego, se usa la funcion `try_to_connect_WiFi_first()` para intentar conectarse a la red WiFi.
 
@@ -95,7 +97,7 @@ void try_to_connect_WiFi_first(String w_name, String w_password) {
 }
 ```
 Asimismo, cuando la configuracion de la nueva red WiFi halla terminado, el programa va a usar la funcion `try_to_connect_WiFi_second()`, con las nuevas variables de nombre y contraseña de la red, las cuales van a ser los parametros de entrada para esta funcion.
-```
+```C++
 void try_to_connect_WiFi_second(String w_name, String w_password) {
 
   const char *nombre = Nombre.c_str();  // El ESP copia el nombre de la nueva red WiFi sin el caracter NEWLINE (\n) con la funcion .c_str(), almacenandola en la variable nombre.

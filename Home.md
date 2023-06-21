@@ -89,9 +89,9 @@ Declaracion de pines de los componentes output e input que tiene el proyecto.
 #define PIN_LED_R 21
 #define PIN_LED_ESP 2
 #define PIN_RELAY_1 16
-#define PIN_RELAY_2 15  // Cambiar a pin que se usa en la placa.
-#define PIN_RELAY_3 17  // Cambiar a pin que se usa en la placa.
-#define PIN_RELAY_4 18  // Cambiar a pin que se usa en la placa.
+#define PIN_RELAY_2 15       // Cambiar a pin que se usa en la placa.
+#define PIN_RELAY_3 17       // Cambiar a pin que se usa en la placa.
+#define PIN_RELAY_4 18       // Cambiar a pin que se usa en la placa.
 ```
 ### Configuracion de variables del WiFi.
 
@@ -103,10 +103,10 @@ A continuacion, tambien se define que `espClient` va a ser objeto de la clase `c
 
 
 ```C++
-WiFiClient espClient;                                         // Definir espClient como un objeto de la clase WiFiClient
-PubSubClient client(espClient);                               // Definir espClient como objeto de la clase PubSubClient.
-const char *ssid = "c6ea7c";                                  // Nombre de la red WiFi.
-const char *password = "271193841";                           // Contraseña de la red WiFi.
+WiFiClient espClient;                        // Definir espClient como un objeto de la clase WiFiClient
+PubSubClient client(espClient);              // Definir espClient como objeto de la clase PubSubClient.
+const char *ssid = "c6ea7c";                 // Nombre de la red WiFi.
+const char *password = "271193841";          // Contraseña de la red WiFi.
 ```
 
 > Nota: para mayor informacion a cerca del funcionamiento de las librerias, visite : [WiFi library](http://man.hubwiz.com/docset/Arduino.docset/Contents/Resources/Documents/www.arduino.cc/en/Reference/WiFi.html) - [PubSubClient Documentation](https://pubsubclient.knolleary.net/api)
@@ -119,10 +119,10 @@ En primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que 
 En este apartado, tambien se declara la variable PAYLOADINT, la cual nos va a permitir almacenar los mensajes que provienen del broker en numeros enteros (cualquier palabra que se envie al broker, se va a almacenar como un 0 en PAYLOADINT, pero, si el mensaje es un numero, la variable va a almacenar ese numero en la variable).
 
 ```C++
-const char *mqtt_broker = "****";                   // Direccion del broker (SHIFTR, EMQX U OTRO BROKER).
-const char *mqtt_username = "****";                 // Username para autenticacion.
-const char *mqtt_password = "****";                 // Password para autenticacion.
-const int mqtt_port = 1883;                         // Puerto MQTT sobre TCP.
+const char *mqtt_broker = "****";            // Direccion del broker (SHIFTR, EMQX U OTRO BROKER).
+const char *mqtt_username = "****";          // Username para autenticacion.
+const char *mqtt_password = "****";          // Password para autenticacion.
+const int mqtt_port = 1883;                  // Puerto MQTT sobre TCP.
 int PAYLOADINT;
 ```
 
@@ -138,11 +138,48 @@ Por ultimo, se definen `LengthN` y `LengthC` como variables del tipo entero; en 
 
 ```C++
 BluetoothSerial SerialBluetoothTerminal;
-String Nombre, Clave;   // En Nombre y Clave se va a almacenar el nombre y la clave de la nueva red WiFi a la que se desea conectar luego de haber presionado el boton. El nombre y la clave se van a pasar a traves de Bluetooth.
-bool salir_nombre = 0;  // Variable que permite salir del bucle while.
-bool salir_clave = 0;   // Variable que permite salir del bucle while.
-int LengthN, LengthC;   // Variable que permite saber cuantos caracteres tiene el nombre y la contrseña de la nueva red WiFi.
+String Nombre, Clave;       // En Nombre y Clave se va a almacenar el nombre y la clave de la nueva red WiFi a la que se desea conectar luego de haber presionado el boton. El nombre y la clave se van a pasar a traves de Bluetooth.
+bool salir_nombre = 0;      // Variable que permite salir del bucle while.
+bool salir_clave = 0;       // Variable que permite salir del bucle while.
+int LengthN, LengthC;       // Variable que permite saber cuantos caracteres tiene el nombre y la contrseña de la nueva red WiFi.
 ```
+
+### Declaracion de funciones.
+
+En esta parte, se declaran las funciones que simplifican y organizan el codigo.
+
+[try_to_connect_WiFi_first();]()
+
+[try_to_connect_WiFi_second();]()
+
+[try_to_connect_MQTT();]()
+
+[recibir_nombre_redwifi_bluetoothterminal();]()
+
+[recibir_clave_redwifi_bluetoothterminal();]()
+
+[output_input_pins_setup();]()
+
+### void setup().
+
+En la funcion `void setup()` primero se realiza la declaracion de pines de salida y de entrada con la funcion `output_input_pins_setup()`. Ademas, se inicia la comunicacion serial (si el modo depuracion esta activo) con `Serial.begin(115200)`.
+
+Luego, se inicializan las funciones `try_to_connect_WiFi_first(ssid, password)` y `try_to_connect_MQTT(mqtt_broker, mqtt_port)`. El objetivo de la primera funcion es intentar conectarse a una red WiFi con `ssid` y `password` como los parametros input; el programa saldra de esta funcion cuando el MCU se halla conectado exitosamente a la red WiFi, o cuando se halla apretado el pulsador para cambiar de red WiFi.
+
+Por otro lado, el objetivo de la segunda funcion es intentar conectarse al broker MQTT con los parametros de `mqtt_broker` (direccion del broker) y `mqtt_port` (puerto de comunicacion que utiliza el broker); el programa saldra de esta funcion cuando el MCU se halla conectado exitosamente al broker MQTT. En el caso de no se logre conectar al broker, el programa informara el estado en el que esta teniendo problemas el MCU para conectarse.
+
+```C++
+void setup() {
+  output_input_pins_setup();                          // Declaracion de pines output e input.
+  if (DEBUG) {
+    Serial.begin(115200);
+    Serial.println("Estoy aca");
+  }
+  try_to_connect_WiFi_first(ssid, password);          // Intentara conectarse a la red WiFi.
+  try_to_connect_MQTT(mqtt_broker, mqtt_port);        // Intentara conectarse al broker broker MQTT.
+}
+```
+
 # Funciones.
 ### [try_to_connect_WiFi_first()]()
 
@@ -155,7 +192,7 @@ La funcion cuenta con un while en el cual el programa no va a salir hasta que el
 ```C++
 void try_to_connect_WiFi_first(String w_name, String w_password) {
 
-  WiFi.begin(ssid, password);  // El ESP32 va a intentar conectarse con las credenciales del WiFi ya establecidas en el programa.
+  WiFi.begin(ssid, password);                          // El ESP32 va a intentar conectarse con las credenciales del WiFi ya establecidas en el programa.
 
   while (WiFi.status() != WL_CONNECTED && digitalRead(PIN_BOTON) == 1) { // El programa no va a salir de este while hasta que se conecte a la red WiFi o 
     if (DEBUG) Serial.println("Conectando a red WiFi..");                // hasta que se presione el pulsador. Si se presiona el pulsador, inicia la 

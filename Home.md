@@ -29,15 +29,19 @@ Tambien se puede pasar las credenciales de la red WiFi a traves de `bluetooth` a
 ### Estructura:
 Para entender de manera sencilla la organizacion del codigo y el posicionamiento de las funciones utilizadas en el programa, a continuacion hay una estructura general _descendente_ del codigo:
 
-*  **_--- Librerias_**
+*  **_--- Librerias._**
 
-*  **_--- Declaracion de pines_**
+*  **_--- Depuracion._**
 
-*  **_--- Configuracion de variables del WiFi & del protocolo MQTT_**
+*  **_--- Declaracion de pines._**
 
-*  **_--- Variables del modulo Bluetooth_**
+*  **_--- Configuracion de variables de WiFi._**
 
-*  **_--- Declaracion de funciones del programa_**
+*  **_--- Configuracion de variables del protocolo MQTT._**
+
+*  **_--- Configuracion de variables de Bluetooth._**
+
+*  **_--- Declaracion de funciones del programa._**
      - try_to_connect_WiFi_first();
      - try_to_connect_WiFi_second();
      - try_to_connect_MQTT();
@@ -110,9 +114,10 @@ const char *password = "271193841";                           // Contraseña de 
 ### Configuracion de variables del protocolo MQTT.
 En esta parte se declaran las variables para el protocolo MQTT.
 
-En primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que se utilizara; el puerto con el que trabaja nuestro proyecto es 1883. Tambien se puede declarar el username y su contraseña para que el broker reconozca que el dispositivo conectado es de confianza.
+En primer lugar, se debe declarar la direccion del broker MQTT, y el puerto que se utilizara; los puertos predeterminados que puede eschuchar el broker son el 1883, puerto de comunicacion no cifrado, y el 8883 para la comunicacion cifrada. Nuestro proyecto trabaja con el puerto 1883. Tambien se puede declarar el username y su contraseña para que el broker reconozca que el dispositivo conectado es de confianza.
 
 En este apartado, tambien se declara la variable PAYLOADINT, la cual nos va a permitir almacenar los mensajes que provienen del broker en numeros enteros (cualquier palabra que se envie al broker, se va a almacenar como un 0 en PAYLOADINT, pero, si el mensaje es un numero, la variable va a almacenar ese numero en la variable).
+
 ```C++
 const char *mqtt_broker = "****";                   // Direccion del broker (SHIFTR, EMQX U OTRO BROKER).
 const char *mqtt_username = "****";                 // Username para autenticacion.
@@ -121,6 +126,23 @@ const int mqtt_port = 1883;                         // Puerto MQTT sobre TCP.
 int PAYLOADINT;
 ```
 
+### Configuracion de variables de Bluetooth.
+
+Luego, se declaran las variables pertenecientes al modulo bluetooth. En primer lugar, se declara `SerialBluetoothTerminal` como un objeto de la clase `BluetoothSerial` y se declaran `Nombre` y `Clave` como objetos del tipo String; en estas dos variables se a almacenar el nombre y la contraseña de la nueva red WiFi a la que se desea conectar, luego de haber presionado el boton. El nombre y la clave se van a pasar a traves de Bluetooth.
+
+> Nota: Cabe resaltar que en esta version beta del proyecto, el traspase de las credenciales de la nueva red WiFi se realizaron a traves de la aplicacion movil [Serial Bluetooth Terminal](https://play.google.com/store/apps/details?id=de.kai_morich.serial_bluetooth_terminal&hl=es_AR&gl=US).
+
+Por otro lado, tambien se delcara un par de variables del tipo booleano; el valor que obtengan estas variables van a permitir salir de un while loop mas adelante en el modo de configuracion Bluetooth de la nueva red WiFi.
+
+Por ultimo, se definen `LengthN` y `LengthC` como variables del tipo entero; en estas se va almacenar la cantidad de caracteres que la variable `Nombre` (en LengthN) y `Clave` (en LengthC) vayan a tener. Estos datos ayudan a resolver un problema con la lectura de mensajes de la app [Serial Bluetooth Terminal](https://play.google.com/store/apps/details?id=de.kai_morich.serial_bluetooth_terminal&hl=es_AR&gl=US).
+
+```C++
+BluetoothSerial SerialBluetoothTerminal;
+String Nombre, Clave;   // En Nombre y Clave se va a almacenar el nombre y la clave de la nueva red WiFi a la que se desea conectar luego de haber presionado el boton. El nombre y la clave se van a pasar a traves de Bluetooth.
+bool salir_nombre = 0;  // Variable que permite salir del bucle while.
+bool salir_clave = 0;   // Variable que permite salir del bucle while.
+int LengthN, LengthC;   // Variable que permite saber cuantos caracteres tiene el nombre y la contrseña de la nueva red WiFi.
+```
 # Funciones.
 ### [try_to_connect_WiFi_first()]()
 

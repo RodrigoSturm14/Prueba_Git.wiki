@@ -166,7 +166,7 @@ En la funcion `void setup()` primero se realiza la declaracion de pines de salid
 
 Luego, se inicializan las funciones `try_to_connect_WiFi_first(ssid, password)` y `try_to_connect_MQTT(mqtt_broker, mqtt_port)`. El objetivo de la primera funcion es intentar conectarse a una red WiFi con `ssid` y `password` como los parametros input; el programa saldra de esta funcion cuando el MCU se halla conectado exitosamente a la red WiFi, o cuando se halla apretado el pulsador para cambiar de red WiFi.
 
-Por otro lado, el objetivo de la segunda funcion es intentar conectarse al broker MQTT con los parametros de `mqtt_broker` (direccion del broker) y `mqtt_port` (puerto de comunicacion que utiliza el broker); el programa saldra de esta funcion cuando el MCU se halla conectado exitosamente al broker MQTT. En el caso de no se logre conectar al broker, el programa informara el estado en el que esta teniendo problemas el MCU para conectarse.
+Por otro lado, el objetivo de la segunda funcion es intentar conectarse al broker MQTT con los parametros de `mqtt_broker` (direccion del broker) y `mqtt_port` (puerto de comunicacion que utiliza el broker); el programa saldra de esta funcion cuando el MCU se halla conectado exitosamente al broker MQTT. En el caso de no se logre conectar al broker, el programa informara el estado en el que esta teniendo problemas el MCU para conectarse ([state()](https://pubsubclient.knolleary.net/api#state)).
 
 ```C++
 void setup() {
@@ -177,6 +177,47 @@ void setup() {
   }
   try_to_connect_WiFi_first(ssid, password);          // Intentara conectarse a la red WiFi.
   try_to_connect_MQTT(mqtt_broker, mqtt_port);        // Intentara conectarse al broker broker MQTT.
+}
+```
+
+### void callback().
+
+La funcion callback es una de las funciones mas importantes en este programa ya que es la funcion que enciende y apaga los dispositivos conectados a la zapatilla; la funcion recibe los mensajes de los topicos a los que el ESP32 esta subscripto y, dependiendo del mensaje que reciba, activa o desactiva los reles.
+
+La funcion callback para activar o desactivar un solo toma se veria de esta forma:
+```C++
+void callback(char *topic, byte *payload, unsigned int length) {  // here the message from the broker is trasmitted to the esp32 with the variable payload
+
+  if (strcmp(topic, "TOMA1") == 0) {
+    digitalWrite(PIN_LED_ESP, HIGH);
+    delay(500);
+    digitalWrite(PIN_LED_ESP, LOW);
+    if (DEBUG) {
+      Serial.print("Message arrived in topic: ");
+      Serial.println(topic);
+      Serial.print("Message: ");
+    }
+    for (int i = 0; i < length; i++) {
+      if (DEBUG) Serial.print((char)payload[i]);
+    }
+    char payload_string[length + 1];
+    memcpy(payload_string, payload, length);
+    payload_string[length] = '\0';  // se le agrega un NULL TERMINATED al final de la string, ya que de esa forma el programa sabe en donde termina la string.
+    PAYLOADINT = atoi(payload_string);
+    if (DEBUG) {
+      Serial.println();
+      Serial.print("Payload as a integer:");
+      Serial.print(PAYLOADINT);
+      Serial.println();
+      Serial.println("-----------------------");
+    }
+
+    if (PAYLOADINT == 1) {
+      digitalWrite(PIN_RELAY_1, LOW);  // PRENDER RELAY 1
+    } else if (PAYLOADINT == 0) {
+      digitalWrite(PIN_RELAY_1, HIGH);  // APAGAR RELAY 1
+    }
+  }
 }
 ```
 

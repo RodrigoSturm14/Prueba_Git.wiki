@@ -173,7 +173,7 @@ void setup() {
   output_input_pins_setup();                          // Declaracion de pines output e input.
   if (DEBUG) {
     Serial.begin(115200);
-    Serial.println("Estoy aca");
+    Serial.println("Estoy en el setup");
   }
   try_to_connect_WiFi_first(ssid, password);          // Intentara conectarse a la red WiFi.
   try_to_connect_MQTT(mqtt_broker, mqtt_port);        // Intentara conectarse al broker broker MQTT.
@@ -219,6 +219,12 @@ void callback(char *topic, byte *payload, unsigned int length) {  // here the me
     }
   }
 }
+```
+
+La libreria va a llamar esta funcion cuando un nuevo mensaje haya llegado desde el broker a traves de alguno de los topicos a los que el ESP32 este subscripto; de esta forma, los parametros input que tiene el callback, que son el topico (`char *topic`), el mensaje (`byte *payload`) y la cantidad de caracteres que tiene el mensaje (`unsigned int length`), van a sobrescribirse cada vez que se envie un mesaje a traves del canal adecuado.
+
+```C++
+void callback(char *topic, byte *payload, unsigned int length)
 ```
 
 # Funciones.

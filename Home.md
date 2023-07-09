@@ -185,6 +185,9 @@ void setup() {
 La funcion callback es una de las funciones mas importantes en este programa ya que es la funcion que enciende y apaga los dispositivos conectados a la zapatilla; la funcion recibe los mensajes de los topicos a los que el ESP32 esta subscripto y, dependiendo del mensaje que reciba, activa o desactiva los reles.
 
 La funcion callback para activar o desactivar un solo toma se veria de esta forma:
+
+> Nota: Este mismo proceso ocurre de la misma manera para los tomacorrientes restantes, ya que cada uno utiliza un topico diferente al resto.
+
 ```C++
 void callback(char *topic, byte *payload, unsigned int length) {  // here the message from the broker is trasmitted to the esp32 with the variable payload
 
@@ -277,7 +280,7 @@ En primer lugar se inicializa un array de tipo char que tendra la cantidad de ca
 
 Luego, el programa se encargara de prender o apagar el tomacorriente con la variable `PAYLOADINT`; si esta variable tiene almacenado un uno, el relay se activara y se habilitara el tomacorriente, mientras que si la variable almacena un 0, el relay se desactiva y deshabilita el tomacorriente.
 
-Por ultimo, en ambos condicionales, se enviara un mensaje al broker para confirmarle al usuario de que el mensaje fue recibido y le enviara el estado en el que se encuentra el tomacorriente (prendido o apagado).
+Por ultimo, en ambos condicionales, se enviara un mensaje al broker a traves de `client.publish()` para confirmarle al usuario de que el mensaje fue recibido y le enviara el estado en el que se encuentra el tomacorriente (prendido o apagado).
 
 ```C++
             .   .   .
@@ -301,6 +304,90 @@ if (DEBUG) {
 
             .   .   .
 ```
+
+### void loop().
+
+El programa luego entrara en el void loop(), el cual cuenta varias tareas.
+
+Por un lado el programa entrara a la funcion while en donde se hara la funcion [client.loop()](https://pubsubclient.knolleary.net/api#loop), la cual permitira recibir nuevos mensajes desde el broker constantemente, siempre y cuando el boton no este presionado y el ESP32 este conectado a la red WiFi.
+
+Por otro lado, el programa saldra de aquel while si se presiona el boton,
+
+```C++
+void loop() {
+  if (DEBUG) Serial.println("Estoy en el vloop");
+
+  while (digitalRead(PIN_BOTON) == 1 && WiFi.status() == WL_CONNECTED) {  // EL PROGRAMA VA ENTRAR Y REPETIR EL WHILE SIMPRE Y CUANDO NO SE ESTE PRESIONANDO EL BOTON Y EL ESP32 ESTE CONECTADO A UNA RED WIFI.
+    client.loop();
+  }
+
+  while (digitalRead(PIN_BOTON) == 0) {  // CUANDO SE PRESIONA EL BOTON, EL MODULO WIFI DEL ESP32 SE DESCONECTA Y COMIENZA LA CONFIGURACION POR BLUETOOTH.
+    delay(500);
+    if (DEBUG) Serial.println("WiFi desconectado, iniciando confg. Bluetooth..");
+    WiFi.disconnect(true);  // TURN OFF WIFI
+    WiFi.mode(WIFI_OFF);
+    delay(900);
+    SerialBluetoothTerminal.begin("ESP32test");  // Bluetooth device name
+    if (DEBUG) Serial.println("Bluetooth activado, ahora puede emparejarlo con un dispositivo.");
+    digitalWrite(PIN_LED_R, HIGH);
+    delay(900);
+    digitalWrite(PIN_LED_R, LOW);
+  }
+
+  while (!SerialBluetoothTerminal.connected()) {
+    if (DEBUG) Serial.println("Connecting bluetooth..");
+    digitalWrite(PIN_LED_R, HIGH);
+    delay(900);
+    digitalWrite(PIN_LED_R, LOW);
+    delay(900);
+    if (SerialBluetoothTerminal.connected()) {
+      digitalWrite(PIN_LED_V, HIGH);
+      delay(900);
+      digitalWrite(PIN_LED_V, LOW);
+      if (DEBUG) Serial.println("BLUETOOTH CONECTADO");
+      SerialBluetoothTerminal.println("ESP32 CONECTADO");
+    }
+  }
+
+  SerialBluetoothTerminal.println("Ingresar NOMBRE de la red WiFi: ");
+  salir_nombre = 0;
+  while (salir_nombre == 0) {  // CUANDO EL NOMBRE DE LA RED LLEGUE AL ESP, ESTE while VA A DAR FALSO ---> HASTA QUE EL ESP NO RECIBA ALGUN MENSAJE DEL Bluetooth Terminal, EL PROGRAMA NO VA A SALIR DEL while.
+    Nombre.remove(0);
+    recibir_nombre_redwifi_bluetoothterminal();
+  }
+
+  SerialBluetoothTerminal.println("Ingresar CLAVE de la red WiFi: ");
+  salir_clave = 0;
+  while (salir_clave == 0) {  // CUANDO LA CLAVE DE LA RED LLEGUE AL ESP, ESTE while VA A DAR FALSO ---> HASTA QUE EL ESP NO RECIBA ALGUN MENSAJE DEL Bluetooth Terminal, EL PROGRAMA NO VA A SALIR DEL while.
+    Clave.remove(0);
+    recibir_clave_redwifi_bluetoothterminal();
+  }
+
+  SerialBluetoothTerminal.print("NOMBRE red WiFi: ");
+  SerialBluetoothTerminal.println(Nombre);
+  SerialBluetoothTerminal.print("CLAVE red WiFi: ");
+  SerialBluetoothTerminal.println(Clave);
+  SerialBluetoothTerminal.println();
+  SerialBluetoothTerminal.print("Configuracion completada.");
+  delay(1000);
+  SerialBluetoothTerminal.end();
+  if (DEBUG) Serial.println("Bluetooth desconectado");
+  delay(1000);
+  // THE PROBLEM IS THAT ALL MESSAGES FROM THE Bluetooth Terminal App HAVE AT THE END OF EVERY STRING A "\n", SO IN ORDER TO HANDLE THE Nombre AND Clave VARIABLE, THE ESP HAVE TO REMOVE THAT \n FROM THE MESSAGE.
+  LengthN = Nombre.length();                  // FIRST, THE ESP NEEDS TO KNOW HOW LONG OR HOW MANY CHARACTERS THE VARIABLE Nombre HAS WITH THE String Object FUNCTION CALLED .length() .
+  Nombre = Nombre.substring(0, LengthN - 1);  // HERE THE ESP TAKE OUT THE PART OF THE MASSAGE THAT IS NEEDED TO CONNECT TO THE NEW WIFI NETWORK THANKS TO THE .substring() FUNCTION AND ITS PARAMETERS --- .substring(point_where_it_should_start, point_where_it_should_end) ---.
+                                              // HERE, THE point_where_it_should_end (LengthN) IT IS THE LENGTH PARAMETER THE IT HAVE BEEN TAKEN BEFORE MINUS ONE (- 1) BECAUSE IN THE END OF THE MESSAGE WE KNOW THERE IS A \n, SO WE JUST WANT TO TAKE THE WHOLE MESSAGE BEFORE THAT \n.
+  LengthC = Clave.length();                   // HERE, THE ESP REPEATS THE SAME PROCESS BUT WITH Clave MESSAGE.
+  Clave = Clave.substring(0, LengthC - 1);
+
+  try_to_connect_WiFi_second(Nombre, Clave);
+  delay(1000);
+  try_to_connect_MQTT(mqtt_broker, mqtt_port);
+  delay(1000);
+}
+```
+
+
 [ESP32_CODE_MAIN_MQTT_Working_V2.txt](https://github.com/RodrigoSturm14/Prueba_Git/files/11992391/ESP32_CODE_MAIN_MQTT_Working_V2.txt)
 # Funciones.
 ### [try_to_connect_WiFi_first()]()

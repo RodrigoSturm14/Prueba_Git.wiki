@@ -11,11 +11,11 @@ El codigo del ESP32 fue desarrollado a traves del IDE de Arduino y cuenta con el
 
 [1. Idea y estructura del codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#1-idea-y-estructura-del-codigo)
 
-[2. Explicacion del codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki/Home/_edit#2-explicacion-del-codigo)
+[2. Explicacion del codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#2-explicacion-del-codigo)
 
-[3. Funciones.](https://github.com/RodrigoSturm14/Prueba_Git/wiki/Home/_edit#3-funciones)
+[3. Funciones.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#3-funciones)
 
-[4. Codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki/Home/_edit#4-codigo)
+[4. Codigo.](https://github.com/RodrigoSturm14/Prueba_Git/wiki#4-codigo)
 
 ***
 

@@ -223,15 +223,19 @@ void callback(char *topic, byte *payload, unsigned int length) {  // here the me
 
 La libreria va a llamar esta funcion cuando un nuevo mensaje haya llegado desde el broker a traves de alguno de los topicos a los que el ESP32 este subscripto; de esta forma, los parametros input que tiene el callback, que son el topico (`char *topic`), el mensaje (`byte *payload`) y la cantidad de caracteres que tiene el mensaje (`unsigned int length`), van a sobrescribirse cada vez que se envie un mesaje a traves del canal / topico subscripto.
 
-> Nota: los caracteres que poseen los mensajes que recibe el MCU desde el broker estan en formato ASCII, por lo tanto, si desde el broker se envia el caracter 1, la funcion callback recibira este caracter como un 49. Dentro de esta funcion, el valor en ASCII 49 se va a convertir nuevamente en el caracter 1 para que pueda ser utilizado en el resto del programa. Los caracteres ASCII de los mensajes los alamcenara la variable `byte *payload`, la cual es un [puntero]() (un array) y se guardara cada caracter en un espacio dentro del array. El espacio que tendra el puntero se determinara segun que tan largo sea el mensaje, es decir a traves del parametro de entrada `length` de la funcion callback.
+Los caracteres que poseen los mensajes que recibe el MCU desde el broker estan en formato ASCII, por lo tanto, si desde el broker se envia el caracter 1, la funcion callback recibira este caracter como un 49. Dentro de esta funcion, el valor en ASCII 49 se va a convertir nuevamente en el caracter 1 para que pueda ser utilizado en el resto del programa.
+
+> Nota: Los caracteres ASCII de los mensajes los almacenara la variable `payload`, la cual es un [puntero]() (un array) que almacenara numeros enteros positivos hasta 255 (por esa razon se declara como datos del tipo byte), y guardara cada caracter en un espacio dentro de si misma. El espacio que tendra el puntero se determinara segun que tan largo sea el mensaje, es decir a traves del parametro de entrada `length` de la funcion callback.
 
 ```C++
 void callback(char *topic, byte *payload, unsigned int length)
 ```
 
-Dentro de la funcion, el programa primero debe determinar en que canal / topico se esta recibiendo el mensaje; esta tarea se realiza comparando el paramentro de entrada `topic` con los topicos a los que el ESP32 esta subscripto a traves de la funcion [strcmp()](https://www.delftstack.com/es/howto/arduino/arduino-strcmp/), la cual devolevera un 0 si los valores que se comparan son iguales. En el caso que el parametro de entrada `topic` sea igual a algun topico que estemos utilizando para controlar el estado de los tomacorrientes (`TOMA1`, `TOMA2`, `TOMA3` o `TOMA4`), el programa entrara en un una funcion for que se encargara de transformar cada caracter ASCII del mensaje recibido en caracteres del tipo char.
+Dentro de la funcion, el programa primero debe determinar en que canal / topico se esta recibiendo el mensaje; esta tarea se realiza comparando el paramentro de entrada `topic` con los topicos a los que el ESP32 esta subscripto a traves de la funcion [strcmp()](https://www.delftstack.com/es/howto/arduino/arduino-strcmp/), la cual devolevera un 0 si los valores que se comparan son iguales. En el caso que el parametro de entrada `topic` sea igual a algun topico que estemos utilizando para controlar el estado de los tomacorrientes (`TOMA1`, `TOMA2`, `TOMA3` o `TOMA4`), el programa entrara en una funcion for que se encargara de transformar cada caracter ASCII del mensaje recibido en caracteres del tipo char.
 
 ```C++
+            .   .   .
+
 if (strcmp(topic, "TOMA1") == 0) {
     digitalWrite(PIN_LED_ESP, HIGH);
     delay(500);
@@ -244,11 +248,33 @@ if (strcmp(topic, "TOMA1") == 0) {
     for (int i = 0; i < length; i++) {
       if (DEBUG) Serial.print((char)payload[i]);
     }
+
+            .   .   .
+
+```
+
+La funcion for se encargara de convertir un dato a la vez, de tipo byte del puntero `payload` (datos que representan cada caracter del mensaje del broker en formato ASCII), en datos del tipo char para que podemos visualizar, manejar y leer de mejor manera los mensajes que se reciben desde el broker. Primero, el for inicializa la variable `i` y la iguala a 0. Luego, en el siguiente parametro se define que el for se repitira cuando `i` sea menor a la variable `length`, es decir que esta funcion se repitira segun la cantidad de caracteres que posea el mensaje recibido.
+
+Cuando el programa entra por primera vez en la funcion for, el dato de tipo byte en la posicion 0 del puntero `payload` se convertira a un dato del tipo char mediante `(char)payload[i]`; aca se aplica la herramienta [casting](http://programacionnerd.blogspot.com/2012/05/c-conversiones-de-tipo-casting-en-c.html#:~:text=El%20casting%20o%20simplemente%20cast,cuando%20estos%20tipos%20sean%20compatibles.) la cual permite realizar este tipo de transformaciones. Luego, el programa regresara nuevamente al comienzo del for y la variable `i` sera igual a 1, por lo tanto se transformara el dato de la posicion 1 del puntero `payload`, y despues el dato de la posicion 2, 3, y asi sucesivamente hasta que `i` sea mayor a `length`. De esta forma, se transformaran los valores ACII en letras, numeros, caracteres especiales que podamos entender al verlos y utilizar mas adelante en el programa.
+
+
+```C++
+            .   .   .
+
+    for (int i = 0; i < length; i++) {
+      if (DEBUG) Serial.print((char)payload[i]);
+    }
     char payload_string[length + 1];
     memcpy(payload_string, payload, length);
     payload_string[length] = '\0'; // se le agrega un NULL TERMINATED al final de la string, ya que de esa forma el programa sabe en donde termina la string.
     PAYLOADINT = atoi(payload_string);
-    if (DEBUG) {
+
+            .   .   .
+```
+```C++
+            .   .   .
+
+if (DEBUG) {
       Serial.println();
       Serial.print("Payload as a integer:");
       Serial.print(PAYLOADINT);
@@ -263,6 +289,8 @@ if (strcmp(topic, "TOMA1") == 0) {
     }
     client.publish("TOMA1", "TOMA 1 ACTIVADO - ESP32");
   }
+
+            .   .   .
 ```
 [ESP32_CODE_MAIN_MQTT_Working_V2.txt](https://github.com/RodrigoSturm14/Prueba_Git/files/11992391/ESP32_CODE_MAIN_MQTT_Working_V2.txt)
 # Funciones.

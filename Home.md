@@ -221,12 +221,50 @@ void callback(char *topic, byte *payload, unsigned int length) {  // here the me
 }
 ```
 
-La libreria va a llamar esta funcion cuando un nuevo mensaje haya llegado desde el broker a traves de alguno de los topicos a los que el ESP32 este subscripto; de esta forma, los parametros input que tiene el callback, que son el topico (`char *topic`), el mensaje (`byte *payload`) y la cantidad de caracteres que tiene el mensaje (`unsigned int length`), van a sobrescribirse cada vez que se envie un mesaje a traves del canal adecuado.
+La libreria va a llamar esta funcion cuando un nuevo mensaje haya llegado desde el broker a traves de alguno de los topicos a los que el ESP32 este subscripto; de esta forma, los parametros input que tiene el callback, que son el topico (`char *topic`), el mensaje (`byte *payload`) y la cantidad de caracteres que tiene el mensaje (`unsigned int length`), van a sobrescribirse cada vez que se envie un mesaje a traves del canal / topico subscripto.
+
+> Nota: los caracteres que poseen los mensajes que recibe el MCU desde el broker estan en formato ASCII, por lo tanto, si desde el broker se envia el caracter 1, la funcion callback recibira este caracter como un 49. Dentro de esta funcion, el valor en ASCII 49 se va a convertir nuevamente en el caracter 1 para que pueda ser utilizado en el resto del programa. Los caracteres ASCII de los mensajes los alamcenara la variable `byte *payload`, la cual es un [puntero]() (un array) y se guardara cada caracter en un espacio dentro del array. El espacio que tendra el puntero se determinara segun que tan largo sea el mensaje, es decir a traves del parametro de entrada `length` de la funcion callback.
 
 ```C++
 void callback(char *topic, byte *payload, unsigned int length)
 ```
 
+Dentro de la funcion, el programa primero debe determinar en que canal / topico se esta recibiendo el mensaje; esta tarea se realiza comparando el paramentro de entrada `topic` con los topicos a los que el ESP32 esta subscripto a traves de la funcion [strcmp()](https://www.delftstack.com/es/howto/arduino/arduino-strcmp/), la cual devolevera un 0 si los valores que se comparan son iguales. En el caso que el parametro de entrada `topic` sea igual a algun topico que estemos utilizando para controlar el estado de los tomacorrientes (`TOMA1`, `TOMA2`, `TOMA3` o `TOMA4`), el programa entrara en un una funcion for que se encargara de transformar cada caracter ASCII del mensaje recibido en caracteres del tipo char.
+
+```C++
+if (strcmp(topic, "TOMA1") == 0) {
+    digitalWrite(PIN_LED_ESP, HIGH);
+    delay(500);
+    digitalWrite(PIN_LED_ESP, LOW);
+    if (DEBUG) {
+      Serial.print("Message arrived in topic: ");
+      Serial.println(topic);
+      Serial.print("Message: ");
+    }
+    for (int i = 0; i < length; i++) {
+      if (DEBUG) Serial.print((char)payload[i]);
+    }
+    char payload_string[length + 1];
+    memcpy(payload_string, payload, length);
+    payload_string[length] = '\0'; // se le agrega un NULL TERMINATED al final de la string, ya que de esa forma el programa sabe en donde termina la string.
+    PAYLOADINT = atoi(payload_string);
+    if (DEBUG) {
+      Serial.println();
+      Serial.print("Payload as a integer:");
+      Serial.print(PAYLOADINT);
+      Serial.println();
+      Serial.println("-----------------------");
+    }
+
+    if (PAYLOADINT == 1) {
+      digitalWrite(PIN_RELAY_1, LOW);  // PRENDER RELAY 1
+    } else if (PAYLOADINT == 0) {
+      digitalWrite(PIN_RELAY_1, HIGH);  // APAGAR RELAY 1
+    }
+    client.publish("TOMA1", "TOMA 1 ACTIVADO - ESP32");
+  }
+```
+[ESP32_CODE_MAIN_MQTT_Working_V2.txt](https://github.com/RodrigoSturm14/Prueba_Git/files/11992391/ESP32_CODE_MAIN_MQTT_Working_V2.txt)
 # Funciones.
 ### [try_to_connect_WiFi_first()]()
 

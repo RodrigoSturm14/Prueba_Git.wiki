@@ -255,9 +255,11 @@ if (strcmp(topic, "TOMA1") == 0) {
 
 La funcion for se encargara de convertir un dato a la vez, de tipo byte del puntero `payload` (datos que representan cada caracter del mensaje del broker en formato ASCII), en datos del tipo char para que podemos visualizar, manejar y leer de mejor manera los mensajes que se reciben desde el broker. Primero, el for inicializa la variable `i` y la iguala a 0. Luego, en el siguiente parametro se define que el for se repitira cuando `i` sea menor a la variable `length`, es decir que esta funcion se repitira segun la cantidad de caracteres que posea el mensaje recibido.
 
-Cuando el programa entra por primera vez en la funcion for, el dato de tipo byte en la posicion 0 del puntero `payload` se convertira a un dato del tipo char mediante `(char)payload[i]`; aca se aplica la herramienta [casting](http://programacionnerd.blogspot.com/2012/05/c-conversiones-de-tipo-casting-en-c.html#:~:text=El%20casting%20o%20simplemente%20cast,cuando%20estos%20tipos%20sean%20compatibles.) la cual permite realizar este tipo de transformaciones. Luego, el programa regresara nuevamente al comienzo del for y la variable `i` sera igual a 1, por lo tanto se transformara el dato de la posicion 1 del puntero `payload`, y despues el dato de la posicion 2, 3, y asi sucesivamente hasta que `i` sea mayor a `length`. De esta forma, se transformaran los valores ASCII en letras, numeros, caracteres especiales que podamos entender al verlos y utilizar mas adelante en el programa.
+Cuando el programa entra por primera vez en la funcion for, el dato de tipo byte en la posicion 0 del puntero `payload` se convertira a un dato del tipo char mediante `(char)payload[i]`; aca se aplica la herramienta [casting](http://programacionnerd.blogspot.com/2012/05/c-conversiones-de-tipo-casting-en-c.html#:~:text=El%20casting%20o%20simplemente%20cast,cuando%20estos%20tipos%20sean%20compatibles.) la cual permite realizar este tipo de transformaciones. Luego, el programa regresara nuevamente al comienzo del for y la variable `i` sera igual a 1, por lo tanto se transformara el dato de la posicion 1 del puntero `payload`, y despues el dato de la posicion 2, 3, y asi sucesivamente hasta que `i` sea mayor a `length`. De esta forma, se transformaran los valores ASCII en letras, numeros o caracteres especiales que podamos leer y utilizar mas adelante en el programa.
 
+Despues de este proceso, el programa debe transformar el mensaje en un numero entero para determinar si el tomacorriente debe cambiar de estado (el estado del tomacorriente va a cambiar si el mensaje es un 1 o un 0); para esto, se debe copiar el mensaje que se encuentra en la variable `payload` a la variable `payload_string` mediante la funcion [memcpy()](), y utilizar la funcion [atoi()](https://linuxhint.com/arduino-atoi-function/). 
 
+En primer lugar se inicializa un array de tipo char que tendra la cantidad de caracteres segun lo indique la variable `length` mas un espacio adicional. Este espacio se adiciona ya que luego de copiar la las variables con la funcion `memcpy()`, se debe colocar al final del array un _null terminated_ para que hacerle saber al programa que el array termina en esa posicion. Por ultimo, se utiliza la funcion `atoi()` que tiene el objetivo de transformar el mensaje que tiene el array `payload_string`, el cual es el parametro de entrada de esta funcion, en un numero entero. A su vez, este numero entero se almacenara en la variable `PAYLOADINT`.
 
 ```C++
             .   .   .
@@ -272,6 +274,11 @@ Cuando el programa entra por primera vez en la funcion for, el dato de tipo byte
 
             .   .   .
 ```
+
+Luego, el programa se encargara de prender o apagar el tomacorriente con la variable `PAYLOADINT`; si esta variable tiene almacenado un uno, el relay se activara y se habilitara el tomacorriente, mientras que si la variable almacena un 0, el relay se desactiva y deshabilita el tomacorriente.
+
+Por ultimo, en ambos condicionales, se enviara un mensaje al broker para confirmarle al usuario de que el mensaje fue recibido y le enviara el estado en el que se encuentra el tomacorriente (prendido o apagado).
+
 ```C++
             .   .   .
 
@@ -285,10 +292,11 @@ if (DEBUG) {
 
     if (PAYLOADINT == 1) {
       digitalWrite(PIN_RELAY_1, LOW);  // PRENDER RELAY 1
+      client.publish("NOTIFICACION", "TOMA 1 ACTIVADO - ESP32");
     } else if (PAYLOADINT == 0) {
       digitalWrite(PIN_RELAY_1, HIGH);  // APAGAR RELAY 1
+      client.publish("NOTIFICACION", "TOMA 1 DESACTIVADO - ESP32");
     }
-    client.publish("TOMA1", "TOMA 1 ACTIVADO - ESP32");
   }
 
             .   .   .
